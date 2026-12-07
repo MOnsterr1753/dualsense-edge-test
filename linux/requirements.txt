@@ -1,0 +1,5 @@
+numpy==2.5.5
+PySDL2==0.9.17
+# Gotowe biblioteki SDL2 są tylko dla x86_64; na innych architekturach użyj systemowego libsdl2
+pysdl2-dll==2.32.10; platform_machine == "x86_64"
+sounddevice==0.5.6

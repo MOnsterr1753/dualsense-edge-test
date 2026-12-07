@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test pada i audio</title>
+<style>
+  :root { --bg:#16181c; --card:#20242a; --fg:#e8e8e8; --dim:#8a919c; --on:#4ea1ff; --ok:#3ecf6e; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .card { background:var(--card); border-radius:10px; padding:14px; margin-bottom:14px; max-width:900px; }
+  .dim { color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:6px; }
+  .btn { padding:8px 4px; text-align:center; border-radius:6px; background:#2c3139; font-size:13px; transition:background .05s; }
+  .btn.on { background:var(--on); color:#000; font-weight:600; }
+  .sticks { display:flex; gap:20px; flex-wrap:wrap; margin-top:12px; }
+  .stick { width:130px; height:130px; border-radius:50%; background:#2c3139; position:relative; }
+  .stick .dot { width:18px; height:18px; border-radius:50%; background:var(--on); position:absolute; left:56px; top:56px; }
+  .bar { height:16px; background:#2c3139; border-radius:4px; overflow:hidden; width:100%; }
+  .bar > div { height:100%; width:0; background:var(--on); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+  select, button { background:#2c3139; color:var(--fg); border:1px solid #3a404a; border-radius:6px; padding:6px 10px; font:inherit; max-width:100%; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--on); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  code { background:#2c3139; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>Test pada i audio</h1>
+
+<div class="card">
+  <h2>Pad</h2>
+  <div id="padStatus" class="dim">Naciśnij dowolny przycisk na padzie (przeglądarka pokazuje pada dopiero po pierwszym naciśnięciu).</div>
+  <div id="padBody" style="display:none">
+    <div class="grid" id="buttons"></div>
+    <div class="sticks">
+      <div><div class="stick"><div class="dot" id="ls"></div></div><div class="dim" id="lsv">L</div></div>
+      <div><div class="stick"><div class="dot" id="rs"></div></div><div class="dim" id="rsv">R</div></div>
+      <div style="flex:1;min-width:200px">
+        <div class="dim">L2</div><div class="bar"><div id="l2"></div></div>
+        <div class="dim" style="margin-top:8px">R2</div><div class="bar"><div id="r2"></div></div>
+        <div class="row" style="margin-top:12px">
+          <button id="rumble">Test wibracji</button>
+          <span id="rumbleMsg" class="dim"></span>
+        </div>
+      </div>
+    </div>
+    <p class="dim">Touchpad (ruch palca), żyroskop i tylne łopatki Edge nie są dostępne w Gamepad API. Działa tylko kliknięcie touchpada.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Mikrofon → wyjście (odsłuch)</h2>
+  <div class="row"><button id="perm">1. Zezwól na mikrofon</button><span id="permMsg" class="dim"></span></div>
+  <div class="row">Wejście: <select id="inSel"></select></div>
+  <div class="row">Wyjście: <select id="outSel"></select></div>
+  <div class="row"><button id="start">2. Start odsłuchu</button><button id="stop">Stop</button></div>
+  <div class="bar" style="margin-top:8px"><div id="lvl"></div></div>
+  <p id="info" class="dim"></p>
+  <div class="row"><button id="tone">Ton testowy 440 Hz na wybrane wyjście</button></div>
+  <p class="dim">Uwaga: odsłuch mikrofonu na głośnikach laptopa da sprzężenie. Używaj słuchawek.</p>
+</div>
+
+<script>
+// ---------- PAD ----------
+const NAMES = ['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→','PS','Touchpad klik','Mute'];
+let built = false, padIndex = null;
+
+function build(pad) {
+  const g = document.getElementById('buttons');
+  g.innerHTML = '';
+  pad.buttons.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'btn'; d.id = 'b' + i;
+    d.textContent = NAMES[i] || ('B' + i);
+    g.appendChild(d);
+  });
+  built = true;
+}
+
+window.addEventListener('gamepadconnected', e => { padIndex = e.gamepad.index; });
+window.addEventListener('gamepaddisconnected', () => {
+  padIndex = null; built = false;
+  document.getElementById('padStatus').innerHTML = '<span class="bad">Pad rozłączony.</span>';
+  document.getElementById('padBody').style.display = 'none';
+});
+
+function loop() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  let pad = padIndex !== null ? pads[padIndex] : null;
+  if (!pad) for (const p of pads) if (p) { pad = p; padIndex = p.index; break; }
+  if (pad) {
+    if (!built) build(pad);
+    document.getElementById('padStatus').innerHTML = '<span class="ok">Połączony:</span> ' + pad.id + ' <span class="dim">(mapowanie: ' + (pad.mapping || 'brak') + ')</span>';
+    document.getElementById('padBody').style.display = '';
+    pad.buttons.forEach((b, i) => {
+      const el = document.getElementById('b' + i);
+      if (el) el.classList.toggle('on', b.pressed || b.value > 0.1);
+    });
+    const ax = pad.axes;
+    const place = (id, x, y, lbl) => {
+      document.getElementById(id).style.left = (56 + x * 56) + 'px';
+      document.getElementById(id).style.top = (56 + y * 56) + 'px';
+      document.getElementById(id + 'v').textContent = lbl + ': ' + x.toFixed(2) + ', ' + y.toFixed(2);
+    };
+    place('ls', ax[0] || 0, ax[1] || 0, 'L');
+    place('rs', ax[2] || 0, ax[3] || 0, 'R');
+    document.getElementById('l2').style.width = ((pad.buttons[6]?.value || 0) * 100) + '%';
+    document.getElementById('r2').style.width = ((pad.buttons[7]?.value || 0) * 100) + '%';
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+document.getElementById('rumble').onclick = async () => {
+  const msg = document.getElementById('rumbleMsg');
+  const pad = padIndex !== null ? navigator.getGamepads()[padIndex] : null;
+  if (!pad) { msg.textContent = 'Brak pada.'; return; }
+  const act = pad.vibrationActuator;
+  if (!act) { msg.textContent = 'Ta przeglądarka nie obsługuje wibracji tego pada.'; return; }
+  try {
+    const r = await act.playEffect('dual-rumble', { duration: 800, strongMagnitude: 1, weakMagnitude: 1 });
+    msg.textContent = 'Wynik: ' + r;
+  } catch (e) { msg.textContent = 'Błąd: ' + e.message; }
+};
+
+// ---------- AUDIO ----------
+let ctx, stream, src, analyser, dest, audioEl, raf;
+const inSel = document.getElementById('inSel'), outSel = document.getElementById('outSel');
+
+async function listDevices() {
+  const devs = await navigator.mediaDevices.enumerateDevices();
+  const fill = (sel, kind) => {
+    const prev = sel.value; sel.innerHTML = '';
+    devs.filter(d => d.kind === kind).forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.deviceId; o.textContent = d.label || '(nazwa ukryta – zezwól na mikrofon)';
+      sel.appendChild(o);
+    });
+    if (prev) sel.value = prev;
+  };
+  fill(inSel, 'audioinput'); fill(outSel, 'audiooutput');
+  const hasPadMic = devs.some(d => d.kind === 'audioinput' && /dualsense|wireless controller/i.test(d.label));
+  document.getElementById('permMsg').innerHTML = hasPadMic
+    ? '<span class="ok">Mikrofon pada widoczny.</span>'
+    : '<span class="bad">Brak mikrofonu pada na liście</span> <span class="dim">(po Bluetooth to normalne – działa tylko po USB).</span>';
+}
+navigator.mediaDevices.addEventListener('devicechange', listDevices);
+listDevices();
+
+document.getElementById('perm').onclick = async () => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());
+    await listDevices();
+  } catch (e) { document.getElementById('permMsg').textContent = 'Odmowa: ' + e.message; }
+};
+
+function stopAll() {
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (audioEl) { audioEl.pause(); audioEl.srcObject = null; }
+  if (ctx) ctx.close();
+  ctx = stream = audioEl = null;
+  document.getElementById('lvl').style.width = '0';
+}
+
+document.getElementById('stop').onclick = stopAll;
+
+document.getElementById('start').onclick = async () => {
+  stopAll();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      deviceId: { exact: inSel.value },
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false
+    }});
+    ctx = new AudioContext();
+    src = ctx.createMediaStreamSource(stream);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+    dest = ctx.createMediaStreamDestination();
+    src.connect(analyser); src.connect(dest);
+    audioEl = new Audio(); audioEl.srcObject = dest.stream;
+    if (audioEl.setSinkId) await audioEl.setSinkId(outSel.value);
+    await audioEl.play();
+
+    const st = stream.getAudioTracks()[0].getSettings();
+    document.getElementById('info').textContent =
+      'Wejście: ' + (st.sampleRate || '?') + ' Hz, kanały: ' + (st.channelCount || '?') +
+      ' | Kontekst audio: ' + ctx.sampleRate + ' Hz';
+
+    const buf = new Float32Array(analyser.fftSize);
+    const tick = () => {
+      analyser.getFloatTimeDomainData(buf);
+      let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v));
+      document.getElementById('lvl').style.width = Math.min(100, peak * 140) + '%';
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { document.getElementById('info').textContent = 'Błąd: ' + e.message; }
+};
+
+document.getElementById('tone').onclick = async () => {
+  const c = new AudioContext();
+  const o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination();
+  o.frequency.value = 440; g.gain.value = 0.15;
+  o.connect(g).connect(d);
+  const a = new Audio(); a.srcObject = d.stream;
+  if (a.setSinkId) await a.setSinkId(outSel.value);
+  await a.play(); o.start();
+  setTimeout(() => { o.stop(); a.pause(); c.close(); }, 1500);
+};
+</script>
+</body>
+</html>
