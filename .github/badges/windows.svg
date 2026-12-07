@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56" viewBox="0 0 260 56" role="img" aria-label="Pobierz dla Windows">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a8cff"/>
+      <stop offset="1" stop-color="#0067c0"/>
+    </linearGradient>
+  </defs>
+  <rect width="260" height="56" rx="12" fill="url(#g)"/>
+  <rect x="0.5" y="0.5" width="259" height="55" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity="0.18"/>
+  <g transform="translate(20 15)" fill="#ffffff">
+    <rect x="0" y="0" width="12" height="12" rx="1"/>
+    <rect x="14" y="0" width="12" height="12" rx="1"/>
+    <rect x="0" y="14" width="12" height="12" rx="1"/>
+    <rect x="14" y="14" width="12" height="12" rx="1"/>
+  </g>
+  <text x="62" y="25" fill="#ffffff" fill-opacity="0.8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12">Pobierz dla</text>
+  <text x="62" y="43" fill="#ffffff" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Windows 10 / 11</text>
+  <g transform="translate(228 18)" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 0 V14 M2 8 L8 14 L14 8 M1 20 H15"/>
+  </g>
+</svg>

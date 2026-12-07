@@ -4,16 +4,19 @@ Okienkowy program do sprawdzania pada DualSense Edge (i zwykłego DualSense) ora
 
 ## Pobierz
 
-[![Pobierz dla Windows](https://img.shields.io/badge/Pobierz-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MOnsterr1753/dualsense-edge-test/releases/latest/download/dualsense-edge-test-windows.zip)
-&nbsp;
-[![Pobierz dla Linuksa](https://img.shields.io/badge/Pobierz-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MOnsterr1753/dualsense-edge-test/releases/latest/download/dualsense-edge-test-linux.zip)
+<p>
+  <a href="https://github.com/MOnsterr1753/dualsense-edge-test/releases/latest/download/dualsense-edge-test-windows.zip"><img src=".github/badges/windows.svg" alt="Pobierz dla Windows" width="260" height="56"></a>
+  &nbsp;
+  <a href="https://github.com/MOnsterr1753/dualsense-edge-test/releases/latest/download/dualsense-edge-test-linux.zip"><img src=".github/badges/linux.svg" alt="Pobierz dla Linuksa" width="260" height="56"></a>
+</p>
 
-| Wersja | Folder w repo | Uruchomienie |
+Rozpakuj ZIP i uruchom. Przy pierwszym starcie skrypt sam tworzy środowisko `.venv` i instaluje biblioteki; potrzebny jest Python 3.
+
+| | Windows 10 / 11 | Linux |
 | --- | --- | --- |
-| Windows 10/11 | [`windows/`](windows/) | `Uruchom test pada.bat` |
-| Linux | [`linux/`](linux/) | `./run.sh` |
-
-Przy pierwszym starcie skrypt sam tworzy środowisko `.venv` i instaluje biblioteki. Potrzebny jest Python 3.
+| **Uruchomienie** | `Uruchom test pada.bat` | `./run.sh` |
+| **Kod źródłowy** | [`windows/`](windows/) | [`linux/`](linux/) |
+| **Instrukcja** | [windows/README.md](windows/README.md) | [linux/README.md](linux/README.md) |
 
 ## Co pokazuje program
 
