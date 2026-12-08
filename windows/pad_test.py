@@ -33,7 +33,20 @@ BUTTONS = [
 POWER = {-1: "nieznana", 0: "pusta", 1: "niska", 2: "średnia", 3: "pełna", 4: "kabel (USB)", 5: "pełna"}
 LED_COLORS = [(255, 0, 0), (0, 255, 0), (0, 80, 255), (255, 255, 255), (0, 0, 0)]
 
-BG, CARD, FG, DIM, ON, OFF = "#16181c", "#20242a", "#e8e8e8", "#8a919c", "#4ea1ff", "#2c3139"
+def log_path():
+    """Log obok programu; gdy folder jest tylko do odczytu (np. Program Files) - w danych użytkownika."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pad_log.txt")
+    try:
+        open(here, "a").close()
+        return here
+    except OSError:
+        base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".local", "state")
+        d = os.path.join(base, "DualSense Edge Test")
+        os.makedirs(d, exist_ok=True)
+        return os.path.join(d, "pad_log.txt")
+
+
+BG, CARD, FG, DIM, ON, OFF ="#16181c", "#20242a", "#e8e8e8", "#8a919c", "#4ea1ff", "#2c3139"
 
 
 class App:
@@ -50,8 +63,7 @@ class App:
         self.axis_state = {}
         self.btn_names = {getattr(sdl2, "SDL_CONTROLLER_BUTTON_" + n): l
                           for n, l in BUTTONS if hasattr(sdl2, "SDL_CONTROLLER_BUTTON_" + n)}
-        self.logf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pad_log.txt"),
-                         "a", encoding="utf-8", buffering=1)
+        self.logf = open(log_path(), "a", encoding="utf-8", buffering=1)
         self.log("===== START programu =====")
 
         root.title("Test pada i audio")
